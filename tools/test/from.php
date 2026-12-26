@@ -168,7 +168,7 @@ $s .= '<fieldset>';
 $s .= '<legend>';
 $s .= 'Batch';
 $s .= '</legend>';
-$s .= '<p>';
+$s .= '<p style="display:flex;flex-wrap:wrap;gap:0.25em;">';
 $s .= '<button' . ('*' === $test ? ' disabled' : "") . ' name="test" type="submit" value="*">';
 $s .= '*';
 $s .= '</button>';
@@ -185,14 +185,14 @@ $s .= '<fieldset>';
 $s .= '<legend>';
 $s .= 'View';
 $s .= '</legend>';
-$s .= '<p>';
+$s .= '<p style="display:flex;flex-wrap:wrap;gap:0.25em;">';
 $s .= '<label>';
 $s .= '<input' . (empty($_GET['c']) ? "" : ' checked') . ' name="c" type="checkbox" value="1">';
 $s .= ' ';
 $s .= 'Show control characters';
 $s .= '</label>';
 $s .= '</p>';
-$s .= '<p>';
+$s .= '<p style="display:flex;flex-wrap:wrap;gap:0.25em;">';
 $s .= '<select name="view">';
 $s .= '<option' . ('json' === $view ? ' selected' : "") . ' value="json">JSON</option>';
 $s .= '<option' . ('php' === $view ? ' selected' : "") . ' value="php">PHP</option>';
@@ -212,7 +212,7 @@ foreach ($files as $v) {
     $raw = file_get_contents($v);
     $s .= '<h1 id="' . ($n = basename(dirname($v)) . ':' . basename($v, '.yaml')) . '"><a aria-hidden="true" href="#' . $n . '">&sect;</a> ' . strtr($v, [PATH . D => '.' . D]) . '</h1>';
     $s .= '<div style="display:flex;gap:1em;margin:1em 0 0;">';
-    $s .= '<pre style="background:#ccc;border:1px solid rgba(0,0,0,.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:0;min-width:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
+    $s .= '<pre style="background:#ccc;border:1px solid rgb(0 0 0/.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:0;min-width:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
     $s .= strtr(htmlspecialchars($raw), [
         "\n" => '<span class="c-n">' . "\n" . '</span>',
         "\t" => '<span class="c-t">' . "\t" . '</span>',
@@ -220,7 +220,7 @@ foreach ($files as $v) {
     ]);
     $s .= '<span class="c-e">' . "\n" . '</span></pre>';
     if ('json' === $view) {
-        $s .= '<pre style="background:#cfc;border:1px solid rgba(0,0,0,.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:0;min-width:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
+        $s .= '<pre style="background:#cfc;border:1px solid rgb(0 0 0/.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:0;min-width:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
         $start = hrtime(true);
         $content = x\y_a_m_l\from($raw);
         $end = hrtime(true);
@@ -232,9 +232,9 @@ foreach ($files as $v) {
         ]);
         $s .= '<span class="c-e">' . "\n" . '</span></pre>';
     } else if ('php' === $view) {
-        $s .= '<div style="flex:1;min-width:0;">';
+        $s .= '<div style="display:flex;flex:1;flex-direction:column;gap:1em;min-width:0;">';
         $a = $b = "";
-        $a .= '<pre style="background:#cfc;border:1px solid rgba(0,0,0,.25);color:#000;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
+        $a .= '<pre style="background:#cfc;border:1px solid rgba(0 0 0/.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
         $start = hrtime(true);
         $content = x\y_a_m_l\from($raw, ['lot' => [
             '!php/const' => function ($v) {
@@ -255,7 +255,7 @@ foreach ($files as $v) {
                 "\r" => "\n"
             ]);
             if ($error = $content !== $test) {
-                $b .= '<pre style="background:#cff;border:1px solid rgba(0,0,0,.25);color:#000;font:normal normal 100%/1.25 monospace;margin:1em 0 0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
+                $b .= '<pre style="background:#cff;border:1px solid rgb(0 0 0/.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:1em 0 0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
                 $b .= strtr(htmlspecialchars($test), [
                     "\n" => '<span class="c-n">' . "\n" . '</span>',
                     "\t" => '<span class="c-t">' . "\t" . '</span>',
