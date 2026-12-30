@@ -18,7 +18,7 @@ define('PATH', __DIR__);
 require __DIR__ . D . '..' . D . '..' . D . 'from.php';
 
 if ('POST' === $_SERVER['REQUEST_METHOD']) {
-    if (($token = $_POST['token'] ?? 0) !== ($_SESSION['token'][filemtime(__FILE__)] ?? 1)) {
+    if (($token = $_POST['token'] ?? 0) !== ($_SESSION['token'][md5(__FILE__)] ?? 1)) {
         $_SESSION['alert'] = 'Invalid token.';
         header('location: from.php');
         exit;
@@ -177,7 +177,7 @@ $s .= 'Test';
 $s .= '</button>';
 $s .= '</p>';
 
-$s .= '<input name="token" type="hidden" value="' . ($_SESSION['token'][filemtime(__FILE__)] = bin2hex(random_bytes(16))) . '">';
+$s .= '<input name="token" type="hidden" value="' . ($_SESSION['token'][md5(__FILE__)] = bin2hex(random_bytes(16))) . '">';
 
 $s .= '</form>';
 

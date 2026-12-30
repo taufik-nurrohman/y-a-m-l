@@ -19,14 +19,14 @@ require __DIR__ . D . '..' . D . '..' . D . 'to.php';
 
 if ('POST' === $_SERVER['REQUEST_METHOD']) {
     $_SESSION['batch'] = $batch = !empty($_POST['batch']);
-    if (($token = $_POST['token'] ?? 0) !== ($_SESSION['token'][filemtime(__FILE__)] ?? 1)) {
+    if (($token = $_POST['token'] ?? 0) !== ($_SESSION['token'][md5(__FILE__)] ?? 1)) {
         $_SESSION['alert'] = 'Invalid token.';
         header('location: to.php');
         exit;
     }
     if (is_array($content = $_POST['content'] ?? "")) {
         $_SESSION['alert'] = 'Parameter <code>content</code> must be a scalar.';
-        header('location: from.php');
+        header('location: to.php');
         exit;
     }
     if (strlen($content) > 102400) {
@@ -145,7 +145,7 @@ $s .= 'Multiple documents';
 $s .= '</label>';
 $s .= '</p>';
 
-$s .= '<input name="token" type="hidden" value="' . ($_SESSION['token'][filemtime(__FILE__)] = bin2hex(random_bytes(16))) . '">';
+$s .= '<input name="token" type="hidden" value="' . ($_SESSION['token'][md5(__FILE__)] = bin2hex(random_bytes(16))) . '">';
 
 $s .= '</form>';
 
