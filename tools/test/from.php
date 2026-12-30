@@ -17,6 +17,21 @@ define('PATH', __DIR__);
 
 require __DIR__ . D . '..' . D . '..' . D . 'from.php';
 
+if (array_key_exists('c', $_GET) && !is_string($_GET['c'])) {
+    header('location: from.php');
+    exit;
+}
+
+if (array_key_exists('test', $_GET) && !is_string($_GET['test'])) {
+    header('location: from.php');
+    exit;
+}
+
+if (array_key_exists('view', $_GET) && !is_string($_GET['view'])) {
+    header('location: from.php');
+    exit;
+}
+
 $test = basename($_GET['test'] ?? 'scalar');
 $view = $_GET['view'] ?? 'php';
 
@@ -90,6 +105,7 @@ $s = '<!DOCTYPE html>';
 $s .= '<html dir="ltr">';
 $s .= '<head>';
 $s .= '<meta charset="utf-8">';
+$s .= '<meta content="width=device-width" name="viewport">';
 $s .= '<title>';
 $s .= 'YAML to Data';
 $s .= '</title>';
@@ -151,7 +167,7 @@ CSS;
 }
 $s .= '</style>';
 $s .= '</head>';
-$s .= '<body>';
+$s .= '<body style="margin:0;padding:1em;">';
 
 $s .= '<form method="get">';
 
@@ -168,7 +184,7 @@ $s .= '<fieldset>';
 $s .= '<legend>';
 $s .= 'Batch';
 $s .= '</legend>';
-$s .= '<p style="display:flex;flex-wrap:wrap;gap:0.25em;">';
+$s .= '<p style="display:flex;flex-wrap:wrap;gap:.25em;">';
 $s .= '<button' . ('*' === $test ? ' disabled' : "") . ' name="test" type="submit" value="*">';
 $s .= '*';
 $s .= '</button>';
@@ -185,14 +201,14 @@ $s .= '<fieldset>';
 $s .= '<legend>';
 $s .= 'View';
 $s .= '</legend>';
-$s .= '<p style="display:flex;flex-wrap:wrap;gap:0.25em;">';
+$s .= '<p style="display:flex;flex-wrap:wrap;gap:.25em;">';
 $s .= '<label>';
 $s .= '<input' . (empty($_GET['c']) ? "" : ' checked') . ' name="c" type="checkbox" value="1">';
 $s .= ' ';
 $s .= 'Show control characters';
 $s .= '</label>';
 $s .= '</p>';
-$s .= '<p style="display:flex;flex-wrap:wrap;gap:0.25em;">';
+$s .= '<p style="display:flex;flex-wrap:wrap;gap:.25em;">';
 $s .= '<select name="view">';
 $s .= '<option' . ('json' === $view ? ' selected' : "") . ' value="json">JSON</option>';
 $s .= '<option' . ('php' === $view ? ' selected' : "") . ' value="php">PHP</option>';
@@ -211,8 +227,8 @@ foreach ($files as $v) {
     $error = false;
     $raw = file_get_contents($v);
     $s .= '<h1 id="' . ($n = basename(dirname($v)) . ':' . basename($v, '.yaml')) . '"><a aria-hidden="true" href="#' . $n . '">&sect;</a> ' . strtr($v, [PATH . D => '.' . D]) . '</h1>';
-    $s .= '<div style="display:flex;gap:1em;margin:1em 0 0;">';
-    $s .= '<pre style="background:#ccc;border:1px solid rgb(0 0 0/.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:0;min-width:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
+    $s .= '<div role="group" style="display:flex;flex-wrap:wrap;gap:1em;">';
+    $s .= '<pre style="background:#ccc;border:1px solid rgb(0 0 0/.25);color:#000;flex:1 1 500px;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
     $s .= strtr(htmlspecialchars($raw), [
         "\n" => '<span class="c-n">' . "\n" . '</span>',
         "\t" => '<span class="c-t">' . "\t" . '</span>',
@@ -220,7 +236,7 @@ foreach ($files as $v) {
     ]);
     $s .= '<span class="c-e">' . "\n" . '</span></pre>';
     if ('json' === $view) {
-        $s .= '<pre style="background:#cfc;border:1px solid rgb(0 0 0/.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:0;min-width:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
+        $s .= '<pre style="background:#cfc;border:1px solid rgb(0 0 0/.25);color:#000;flex:1 1 500px;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
         $start = hrtime(true);
         $content = x\y_a_m_l\from($raw);
         $end = hrtime(true);
@@ -232,7 +248,7 @@ foreach ($files as $v) {
         ]);
         $s .= '<span class="c-e">' . "\n" . '</span></pre>';
     } else if ('php' === $view) {
-        $s .= '<div style="display:flex;flex:1;flex-direction:column;gap:1em;min-width:0;">';
+        $s .= '<div style="display:flex;flex:1 1 500px;flex-direction:column;gap:1em;">';
         $a = $b = "";
         $a .= '<pre style="background:#cfc;border:1px solid rgba(0 0 0/.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
         $start = hrtime(true);
