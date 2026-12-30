@@ -217,7 +217,7 @@ namespace x\y_a_m_l\to {
                 ]), "\n"));
             }
         }
-        if (\is_iterable($value)) {
+        if (\is_iterable($value) || $value instanceof \stdClass) {
             $r = [];
             $short = 0;
             foreach ($value as $k => $v) {
@@ -229,7 +229,7 @@ namespace x\y_a_m_l\to {
                 } else {
                     $short = 4; // Disable flow style value!
                 }
-                if (\is_iterable($v)) {
+                if (\is_iterable($v) || $v instanceof \stdClass) {
                     $v = v($v, $tab, $deep + 1);
                     if (\strspn($v, '[{')) {
                         $v = ' ' . $v;
@@ -250,6 +250,15 @@ namespace x\y_a_m_l\to {
             // Prefer flow style value?
             if ($short < 4 && '?' !== ($k[0] ?? 0)) {
                 return '{ ' . \implode(', ', $r) . ' }';
+            }
+            if (0 === $deep) {
+                $last = \array_key_last($r);
+                foreach ($r as $k => &$v){
+                    if ($k !== $last && $v && "\n" === $v[-1]) {
+                        $v = \substr($v, 0, -1);
+                    }
+                    unset($v);
+                }
             }
             return "" !== ($value = \implode("\n", $r)) ? $value : null;
         }

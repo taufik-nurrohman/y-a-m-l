@@ -24,14 +24,19 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
         header('location: to.php');
         exit;
     }
-    if (strlen($content = $_POST['content'] ?? "") > 102400) {
+    if (is_array($content = $_POST['content'] ?? "")) {
+        $_SESSION['alert'] = 'Parameter <code>content</code> must be a scalar.';
+        header('location: from.php');
+        exit;
+    }
+    if (strlen($content) > 102400) {
         $_SESSION['alert'] = 'For security reasons, the maximum content size has been limited to 100 KiB.';
         header('location: to.php');
         exit;
     }
     $_SESSION['r'][0] = $content;
     $t = hrtime(true);
-    $content = x\y_a_m_l\to(json_decode($content, true), ['batch' => $batch, 'tab' => 2]);
+    $content = x\y_a_m_l\to(json_decode($content), ['batch' => $batch, 'tab' => 2]);
     $t = (hrtime(true) - $t) / 1e6;
     $_SESSION['r'][1] = $content;
     $_SESSION['t'][0] = 0;
@@ -40,30 +45,83 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
     exit;
 }
 
+$value = <<<'JSON'
+{
+  "string_plain": "Hello World",
+  "string_empty": "",
+  "string_utf8": "Halo dunia 🌏 こんにちは",
+  "string_multiline": "Line one\nLine two\n  Indented line\n",
+  "string_tab_quotes": "Tab:\there, \"double\" and 'single'",
+  "integer": 42,
+  "integer_negative": -17,
+  "float": 3.14159,
+  "float_exp": 6.02e+23,
+  "bool_true": true,
+  "bool_false": false,
+  "null_value": null,
+  "must_stay_string": {
+    "yes": "yes",
+    "off": "off",
+    "true": "true",
+    "null": "null",
+    "tilde": "~",
+    "number": "123",
+    "leading_zero": "012",
+    "version": "1.10",
+    "time": "12:30:00",
+    "date": "2026-12-30"
+  },
+  "special": {
+    "colon": "key: value",
+    "hash": "not # a comment",
+    "dash": "- not a list",
+    "asterisk": "*not_an_alias",
+    "ampersand": "&not_an_anchor",
+    "braces": "{not a map}",
+    "padded": "  spaces around  ",
+    "windows_path": "C:\\Users\\dev\\project",
+    "url": "http://example.com/path?a=1&b=2#anchor",
+    "key with spaces": "ok"
+  },
+  "empty_list": [],
+  "empty_object": {},
+  "nested_list": [[1, 2], [3, [4, 5]], []],
+  "users": [
+    { "id": 1, "name": "Alice", "roles": ["admin", "editor"] },
+    { "id": 2, "name": "Bob", "roles": [] }
+  ],
+  "deep": { "level1": { "level2": { "level3": { "value": "found" } } } }
+}
+JSON;
+
 $s = '<!DOCTYPE html>';
 $s .= '<html dir="ltr">';
 $s .= '<head>';
 $s .= '<meta charset="utf-8">';
+$s .= '<meta content="width=device-width" name="viewport">';
 $s .= '<title>';
 $s .= 'JSON to YAML';
 $s .= '</title>';
+$s .= '<style>';
+$s .= 'button,input,select,textarea{font:inherit}button,input[type=checkbox],input[type=radio],label,select{cursor:pointer}.c-s,.c-t{opacity:.5;position:relative}.c-s::before{bottom:0;content:\'·\';left:0;position:absolute;right:0;text-align:center;top:0}.c-t::before{bottom:0;content:\'→\';left:0;position:absolute;right:0;text-align:center;top:0}';
+$s .= '</style>';
 $s .= '</head>';
-$s .= '<body>';
+$s .= '<body style="margin:0;padding:1em;">';
 
 $s .= '<form method="post">';
 
 if ($alert = $_SESSION['alert'] ?? "") {
-    $s .= '<p role="alert" style="color:#f00;">';
+    $s .= '<p role="alert" style="color:#f00;margin:0 0 1em;">';
     $s .= $alert;
     $s .= '</p>';
 }
 
-$s .= '<div role="group" style="display:flex;gap:1em;margin:1em 0 0;">';
+$s .= '<div role="group" style="display:flex;flex-wrap:wrap;gap:1em;min-width:0;">';
 
-$s .= '<textarea name="content" placeholder="{&quot;asdf&quot;: [1, 2, 3, 4]}" style="box-sizing:border-box;display:block;flex:1;min-height:12em;resize:vertical;width:100%;">' . htmlspecialchars($_SESSION['r'][0] ?? '{"asdf": [1, 2, 3, 4]}') . '</textarea>';
+$s .= '<textarea name="content" placeholder="' . htmlspecialchars($value) . '" spellcheck="false" style="background:#ffc;border:1px solid rgb(0 0 0/.25);box-sizing:border-box;color:#000;flex:1 1 500px;font:normal normal 100%/1.25 monospace;margin:0;min-height:500px;outline:0;padding:.5em;resize:vertical;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">' . htmlspecialchars($_SESSION['r'][0] ?? $value) . '</textarea>';
 
 if ("" !== trim($_SESSION['r'][1] ?? "")) {
-    $s .= '<pre style="flex:1;overflow:auto;">';
+    $s .= '<pre style="background:#fff;border:1px solid rgb(0 0 0/.25);color:#000;flex:1 1 500px;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
     $s .= htmlspecialchars($_SESSION['r'][1] ?? "");
     $s .= '</pre>';
 }
@@ -75,12 +133,12 @@ if ("" !== trim($_SESSION['r'][1] ?? "")) {
     $s .= '<p style="color:#' . ($slow ? '800' : '080') . ';">Parsed in ' . round($time, 2) . ' ms.</p>';
 }
 
-$s .= '<p>';
+$s .= '<p style="display:flex;flex-wrap:wrap;gap:.75em;">';
 $s .= '<button type="submit">';
 $s .= 'Test';
 $s .= '</button>';
 $s .= ' ';
-$s .= '<label>';
+$s .= '<label style="align-items:center;display:flex;gap:.25em;">';
 $s .= '<input' . (empty($_SESSION['batch']) ? "" : ' checked') . ' name="batch" type="checkbox" value="1">';
 $s .= ' ';
 $s .= 'Multiple documents';

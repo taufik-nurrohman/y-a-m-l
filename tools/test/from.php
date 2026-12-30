@@ -17,17 +17,17 @@ define('PATH', __DIR__);
 
 require __DIR__ . D . '..' . D . '..' . D . 'from.php';
 
-if (array_key_exists('c', $_GET) && !is_string($_GET['c'])) {
+if (is_array($_GET['c'] ?? 0)) {
     header('location: from.php');
     exit;
 }
 
-if (array_key_exists('test', $_GET) && !is_string($_GET['test'])) {
+if (is_array($_GET['test'] ?? 0)) {
     header('location: from.php');
     exit;
 }
 
-if (array_key_exists('view', $_GET) && !is_string($_GET['view'])) {
+if (is_array($_GET['view'] ?? 0)) {
     header('location: from.php');
     exit;
 }
@@ -110,60 +110,9 @@ $s .= '<title>';
 $s .= 'YAML to Data';
 $s .= '</title>';
 $s .= '<style>';
+$s .= 'button,input,select,textarea{font:inherit}button,input[type=checkbox],input[type=radio],label,select{cursor:pointer}';
 if (!empty($_GET['c'])) {
-    $s .= <<<'CSS'
-.c-e,
-.c-n,
-.c-s,
-.c-t {
-  opacity: 0.5;
-  position: relative;
-}
-.c-e {
-  opacity: 1;
-  color: #f00;
-}
-.c-n {
-  opacity: 1;
-  color: #090;
-}
-.c-e::before {
-  bottom: 0;
-  content: '␄';
-  left: 0;
-  position: absolute;
-  right: 0;
-  text-align: center;
-  top: 0;
-}
-.c-n::before {
-  bottom: 0;
-  content: '␤';
-  left: 0;
-  position: absolute;
-  right: 0;
-  text-align: center;
-  top: 0;
-}
-.c-s::before {
-  bottom: 0;
-  content: '·';
-  left: 0;
-  position: absolute;
-  right: 0;
-  text-align: center;
-  top: 0;
-}
-.c-t::before {
-  bottom: 0;
-  content: '→';
-  left: 0;
-  position: absolute;
-  right: 0;
-  text-align: center;
-  top: 0;
-}
-CSS;
+    $s .= '.c-e,.c-n,.c-s,.c-t{opacity:.5;position:relative}.c-e{opacity:1;color:#f00}.c-n{opacity:1;color:#090}.c-e::before{bottom:0;content:\'␄\';left:0;position:absolute;right:0;text-align:center;top:0}.c-n::before{bottom:0;content:\'␤\';left:0;position:absolute;right:0;text-align:center;top:0}.c-s::before{bottom:0;content:\'·\';left:0;position:absolute;right:0;text-align:center;top:0}.c-t::before{bottom:0;content:\'→\';left:0;position:absolute;right:0;text-align:center;top:0}';
 }
 $s .= '</style>';
 $s .= '</head>';
@@ -202,7 +151,7 @@ $s .= '<legend>';
 $s .= 'View';
 $s .= '</legend>';
 $s .= '<p style="display:flex;flex-wrap:wrap;gap:.25em;">';
-$s .= '<label>';
+$s .= '<label style="align-items:center;display:flex;gap:.25em;">';
 $s .= '<input' . (empty($_GET['c']) ? "" : ' checked') . ' name="c" type="checkbox" value="1">';
 $s .= ' ';
 $s .= 'Show control characters';
@@ -227,7 +176,7 @@ foreach ($files as $v) {
     $error = false;
     $raw = file_get_contents($v);
     $s .= '<h1 id="' . ($n = basename(dirname($v)) . ':' . basename($v, '.yaml')) . '"><a aria-hidden="true" href="#' . $n . '">&sect;</a> ' . strtr($v, [PATH . D => '.' . D]) . '</h1>';
-    $s .= '<div role="group" style="display:flex;flex-wrap:wrap;gap:1em;">';
+    $s .= '<div role="group" style="display:flex;flex-wrap:wrap;gap:1em;min-width:0;">';
     $s .= '<pre style="background:#ccc;border:1px solid rgb(0 0 0/.25);color:#000;flex:1 1 500px;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
     $s .= strtr(htmlspecialchars($raw), [
         "\n" => '<span class="c-n">' . "\n" . '</span>',
@@ -248,7 +197,7 @@ foreach ($files as $v) {
         ]);
         $s .= '<span class="c-e">' . "\n" . '</span></pre>';
     } else if ('php' === $view) {
-        $s .= '<div style="display:flex;flex:1 1 500px;flex-direction:column;gap:1em;">';
+        $s .= '<div style="display:flex;flex:1 1 500px;flex-direction:column;gap:1em;min-width:0;">';
         $a = $b = "";
         $a .= '<pre style="background:#cfc;border:1px solid rgba(0 0 0/.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
         $start = hrtime(true);
