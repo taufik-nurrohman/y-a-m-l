@@ -27,12 +27,12 @@ namespace x\y_a_m_l {
             $t = '!"&*>[{|' . "'";
             if (!\is_array($value) || !to\l($value)) {
                 $value = to\v($value, $tab);
-                return '---' . ("" !== $value && \strspn($value, $t) ? ' ' : "\n") . $value;
+                return '---' . ("" !== $value && \strspn($value, $t, 0, 1) ? ' ' : "\n") . $value;
             }
             $r = "";
             foreach ($value as $v) {
                 $v = to\v($v, $tab);
-                $r .= "\n---" . ("" !== $v && \strspn($v, $t) ? ' ' : "\n") . $v;
+                $r .= "\n---" . ("" !== $v && \strspn($v, $t, 0, 1) ? ' ' : "\n") . $v;
             }
             $r = [\substr($r, 1), $state, \count($value)];
         } else {
@@ -79,12 +79,12 @@ namespace x\y_a_m_l\to {
             // `asdf:`
             ':' === $v[-1] ||
             // `asdf #asdf`
-            false !== ($n = \strpos($v, '#')) && \strspn($v, " \n\t", $n - 1) ||
+            false !== ($n = \strpos($v, '#')) && \strspn($v, " \n\t", $n - 1, 1) ||
             // `asdf: asdf`
-            false !== ($n = \strpos($v, ':')) && \strspn($v, " \n\t", $n + 1) ||
+            false !== ($n = \strpos($v, ':')) && \strspn($v, " \n\t", $n + 1, 1) ||
             // <https://yaml.org/spec/1.2.2#56-miscellaneous-characters>
             // <https://yaml.org/spec/1.2.2#example-invalid-use-of-reserved-indicators>
-            \strspn($v, '!"#%&*+,-.:>?@[]`{|}' . "'\\") ||
+            \strspn($v, '!"#%&*+,-.:>?@[]`{|}' . "'\\", 0, 1) ||
             \strcspn($v, "<=>[\\]{|}") !== \strlen($v) ||
             false !== \strpos(',false,null,true,~,', ',' . \strtolower($v) . ',')
         ) {
@@ -92,7 +92,7 @@ namespace x\y_a_m_l\to {
                 "'" => "''"
             ]) . "'";
         }
-        if (\strspn($v, "\n\t") || \strspn($v, "\n\t", -1) || $v !== \addcslashes($v, "\\")) {
+        if (\strspn($v, "\n\t", 0, 1) || \strspn($v, "\n\t", -1, 1) || $v !== \addcslashes($v, "\\")) {
             return \json_encode($v);
         }
         return $v;
@@ -169,7 +169,7 @@ namespace x\y_a_m_l\to {
             ]));
             if ($value && "\n" === $value[-1]) {
                 $s = $deep > 0 ? \substr($value, 0, -1) : $value;
-                if (\strspn($value, " \n\t", -2)) {
+                if (\strspn($value, " \n\t", -2, 1)) {
                     return $style . '+' . $d . "\n" . $tab . $s;
                 }
                 return $style . $d . "\n" . $tab . $s;
@@ -194,7 +194,7 @@ namespace x\y_a_m_l\to {
                     $short = 6; // Disable flow style value!
                 }
                 $v = v($v, $tab, $deep + 1);
-                if (\strspn($v, '>|')) {
+                if (\strspn($v, '>|', 0, 1)) {
                     $short = 6; // Disable flow style value!
                 }
                 $r[] = r(\strtr($v, [
@@ -231,7 +231,7 @@ namespace x\y_a_m_l\to {
                 }
                 if (\is_iterable($v) || $v instanceof \stdClass) {
                     $v = v($v, $tab, $deep + 1);
-                    if (\strspn($v, '[{')) {
+                    if (\strspn($v, '[{', 0, 1)) {
                         $v = ' ' . $v;
                     } else {
                         $v = r("\n" . $tab . \strtr($v, [
