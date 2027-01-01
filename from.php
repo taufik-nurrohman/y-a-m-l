@@ -606,7 +606,7 @@ namespace x\y_a_m_l\from {
                         $r[$i] .= "-\0" . \substr($v, 2) . "\n";
                         continue;
                     }
-                    if ($d) {
+                    if ($d || "" === $v) {
                         $r[$i] .= $v . "\n";
                     }
                     continue;
@@ -620,7 +620,7 @@ namespace x\y_a_m_l\from {
                         $r[$i] .= ': ' . \substr($v, 2) . "\n";
                         continue;
                     }
-                    if ($d) {
+                    if ($d || "" === $v) {
                         $r[$i] .= $v . "\n";
                         continue;
                     }
