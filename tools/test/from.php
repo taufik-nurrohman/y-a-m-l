@@ -189,7 +189,7 @@ foreach ($files as $v) {
         $start = hrtime(true);
         $content = x\y_a_m_l\from($raw);
         $end = hrtime(true);
-        $content = strtr(json_encode($content, JSON_PRETTY_PRINT), ['    ' => '  ']);
+        $content = strtr(json_encode($content, JSON_PRESERVE_ZERO_FRACTION | JSON_PRETTY_PRINT), ['    ' => '  ']);
         $s .= strtr(htmlspecialchars($content), [
             "\n" => '<span class="c-n">' . "\n" . '</span>',
             "\t" => '<span class="c-t">' . "\t" . '</span>',
@@ -233,7 +233,6 @@ foreach ($files as $v) {
             $error = false; // No test file to compare
         }
         $s .= ($error ? strtr($a, [':#cfc;' => ':#fcc;']) : $a) . $b;
-        // $s .= '<pre><code>' . json_encode($lot, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . '</code></pre>';
         $s .= '</div>';
     }
     $s .= '</div>';

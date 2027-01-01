@@ -1,3 +1,5 @@
 <?php
 
-return '</asdf>- asdf';
+return (object) array(
+  '</asdf' => 'asdf'
+);

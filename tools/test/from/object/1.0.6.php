@@ -9,6 +9,5 @@ asdf
   'asdf-3' => 'asdf
 asdf
 
-asdf
-'
+asdf'
 );

@@ -72,6 +72,9 @@ namespace x\y_a_m_l {
                 }
             }
             if (null !== $s) {
+                if ($s && "\n" === $s[-1]) {
+                    $s = \substr($s, 0, -1);
+                }
                 $r[] = from\v($s, $array, $lot);
             }
             $r = [$r, $state, \count($r)];
@@ -231,7 +234,7 @@ namespace x\y_a_m_l\from {
         if (\strspn($v, '[{', 0, 1)) {
             if (0 === \strpos($v = o($v), "-\0")) {
                 $r = [];
-                foreach (\explode("\n-\0", \substr($v, 2)) as $v) {
+                foreach (\explode("-\0", \substr($v, 2)) as $v) {
                     $r[] = v(d(\ltrim($v, "\n")), $array, $lot);
                 }
                 return $r;
@@ -280,7 +283,7 @@ namespace x\y_a_m_l\from {
         if (false === ($n = \strpos(\rtrim($v), "\n"))) {
             return null; // Broken :(
         }
-        $k = \trim(\substr($v, 0, $n));
+        $k = \trim(c(\substr($v, 0, $n)));
         $q = $k[0];
         $v = \substr($v, $n + 1);
         if ("" === ($k = \substr($k, 1))) {
@@ -293,63 +296,46 @@ namespace x\y_a_m_l\from {
             $e = \substr($k, $n);
         }
         $d = (int) ($d ?: 0);
-        $dd = 0;
+        $max = null;
         $v = \explode("\n", $v);
         foreach ($v as $vv) {
-            if ("" !== \trim($vv) && ($ddd = \strspn($vv, ' '))) {
-                if ($d > 0 && $ddd < $d) {
-                    return null; // Broken :(
-                }
-                // <https://yaml.org/spec/1.2.2#example-invalid-block-scalar-indentation-indicators>
-                if (0 !== $dd && $ddd < $dd) {
-                    return null; // Broken :(
-                }
-                if (0 === $dd) {
-                    $dd = $ddd;
-                }
+            if ("" === \trim($vv)) {
+                continue;
+            }
+            $w = \strspn($vv, ' ');
+            // First non-blank line sets the dent, even if it is `0`
+            $max ??= $d > 0 ? $d : $w;
+            if ($w < $max) {
+                return null; // Broken :(
             }
         }
         if (0 === $d) {
-            $d = $dd;
+            $d = (int) $max;
         }
+        $n = $w = 0;
         $r = "";
-        if ('>' === $q) {
-            foreach ($v as $vv) {
-                if ("" === \trim($vv)) {
-                    $r .= "\n";
-                    continue;
-                }
-                if (($dd = \strspn($vv, ' ')) >= $d) {
-                    $vv = \substr($vv, $d);
-                }
-                if (' ' === ($vv[0] ?? 0)) {
-                    $r .= "\n" . $vv;
-                    continue;
-                }
-                if ($r && "\n" === $r[-1]) {
-                    $r .= $vv;
-                    continue;
-                }
-                if (\strspn(\substr(\strrchr($r, "\n"), 1), ' ', 0, 1)) {
-                    $r .= "\n" . $vv;
-                    continue;
-                }
-                $r .= ' ' . $vv;
+        foreach ($v as $vv) {
+            $m = \strspn($vv, ' ');
+            if ($m === \strlen($vv) && $m <= $d) {
+                ++$n;
+                continue;
             }
-        } else {
-            foreach ($v as $vv) {
-                if ("" === \trim($vv)) {
-                    $r .= "\n";
-                    continue;
-                }
-                if (\strspn($vv, ' ') >= $d) {
-                    $vv = \substr($vv, $d);
-                }
-                $r .= "\n" . $vv;
+            $m = !!\strspn($vv = \substr($vv, $d), " \t", 0, 1);
+            if (0 === $w) {
+                $r .= \str_repeat("\n", $n);
+            } else if ('>' === $q && !$m && !$w) {
+                $r .= $n ? \str_repeat("\n", $n) : ' ';
+            } else {
+                $r .= \str_repeat("\n", $n + 1);
             }
+            $n = 0;
+            $r .= $vv;
+            $w = $m;
         }
-        $r = \ltrim(\substr($r, 1), "\n");
-        return '+' === $e ? $r : ('-' === $e ? \rtrim($r) : ("\n" === $r[-1] ? \rtrim($r) . "\n" : $r));
+        if ('+' === $e) {
+            return $r . \str_repeat("\n", 0 === $w ? \max(0, $n - 1) : $n);
+        }
+        return "" === $e && $n && 0 !== $w ? $r . "\n" : $r;
     }
     function k(string $k, $array = false, array &$lot = []) {
         if (\is_numeric($k)) {
@@ -577,8 +563,10 @@ namespace x\y_a_m_l\from {
         }
         $i = -1;
         $r = [];
+        $skip = 0;
         foreach (\explode("\n", $value) as $v) {
             $d = \strspn($v, ' ');
+            $skip = 0;
             // Part of a block…
             if ($w = $r[$i] ?? 0) {
                 $w = \rtrim(\strstr($w . "\n", "\n", true), " \t");
@@ -588,6 +576,7 @@ namespace x\y_a_m_l\from {
                         continue;
                     }
                     if ('#' === $v[0]) {
+                        $skip = 1;
                         continue;
                     }
                 }
@@ -755,6 +744,9 @@ namespace x\y_a_m_l\from {
             }
             $r[++$i] = $v . "\n";
         }
+        if (!$skip && $i >= 0 && "\n" === ($r[$i][-1] ?? 0)) {
+            $r[$i] = \substr($r[$i], 0, -1);
+        }
         $to = [];
         foreach ($r as $v) {
             // `!asdf asdf`
@@ -829,7 +821,7 @@ namespace x\y_a_m_l\from {
             // `- asdf…`
             if ("-\0" === \substr($v, 0, 2)) {
                 $r = [];
-                foreach (\explode("\n-\0", \substr($v, 2)) as $vv) {
+                foreach (\explode("-\0", \substr($v, 2)) as $vv) {
                     // `- "asdf"`
                     // `- 'asdf'`
                     if ("" !== ($q = q($vv = d(\ltrim($vv, "\n"), 1)))[0]) {
