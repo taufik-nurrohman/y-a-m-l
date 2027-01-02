@@ -36,8 +36,7 @@ namespace x\y_a_m_l {
             }
             $r = [\substr($r, 1), $state, \count($value)];
         } else {
-            $v = to\v($value, $tab);
-            $r = [$v && '>' !== $v[0] ? \substr($v, 0, -1) : $v, $state, null];
+            $r = [\substr(to\v($value, $tab), 0, -1), $state, null];
         }
         if ($with) foreach ($with as $w) {
             if (\is_array($w) && \is_callable($w[1] ?? 0)) {
@@ -67,7 +66,7 @@ namespace x\y_a_m_l\to {
         }
         return true;
     }
-    function q(string $v): string {
+    function q(string $v) {
         if ("" === $v) {
             return '""';
         }
@@ -98,10 +97,10 @@ namespace x\y_a_m_l\to {
         }
         return $v;
     }
-    function r(string $v, string $c = ""): string {
+    function r(string $v, string $c = "", $w = false) {
         $r = [];
         foreach (\explode("\n", $v) as $vv) {
-            $r[] = "" === \trim($vv) ? \rtrim($c) : $c . $vv;
+            $r[] = "" === ($w ? $vv : \trim($vv)) ? \rtrim($c) : $c . $vv;
         }
         return \implode("\n", $r);
     }
@@ -140,43 +139,12 @@ namespace x\y_a_m_l\to {
                 }
                 return "!!binary |\n" . $tab . \rtrim(\chunk_split($value, $max, "\n" . $tab)) . "\n";
             }
-            $d = 0;
-            $flow = false;
+            $d = ' ' === \substr($value, \strspn($value, "\n"), 1) ? (string) \strlen($tab) : "";
             $style = false === \strpos(\trim($value), "\n") ? '>' : '|';
-            foreach (\explode("\n", $value) as $v) {
-                if ("" === $v) {
-                    continue;
-                }
-                if (0 === ($test = \strspn($v, ' '))) {
-                    break;
-                }
-                $d = $test > $d && $d > 0 ? $d : $test;
-            }
-            if ($d > 0) {
-                $value = \substr(\strtr($value, [
-                    "\n" . \str_repeat(' ', $d) => "\n"
-                ]), $d);
-                $d = (string) $d;
-            } else {
-                $d = "";
-            }
-            if ('>' === $style && \strlen($value) > $max) {
-                $flow = true;
-                $value = \wordwrap($value, $max, "\n") . "\n";
-            }
-            $v = "" !== $d ? \str_repeat(' ', (int) $d) : "";
-            $value = $v . r(\strtr($value, [
-                "\n" => "\n" . $tab . $v
-            ]));
-            if ($value && "\n" === $value[-1]) {
-                $value = \substr($value, 0, -1);
-                if (\strspn($value, " \n\t", -2, 2) > 1) {
-                    return $style . '+' . $d . "\n" . $tab . $value;
-                }
-                return $style . $d . "\n" . $tab . $value;
-            }
-            if ($flow || '|' === $style) {
-                return $style . '-' . $d . "\n" . $tab . $value . "\n";
+            if ('|' === $style || $max < \strlen($value)) {
+                $c = "\n" === (\rtrim(\substr($value, 0, -1), " \t")[-1] ?? 0) ? '+' : ("\n" === $value[-1] ? "" : '-');
+                $value = '>' === $style ? $tab . \wordwrap($value, $max, "\n" . $tab) : r($value, $tab, true);
+                return $style . $c . $d . "\n" . $value . "\n";
             }
             return q($raw) . "\n";
         }
@@ -197,16 +165,19 @@ namespace x\y_a_m_l\to {
                 $v = v($v, $tab, $deep + 1);
                 if (\strspn($v, '>|', 0, 1)) {
                     $short = 6; // Disable flow style value!
+                    if ('-' !== ($v[1] ?? 0)) {
+                        $v = \substr($v, 0, -1);
+                    }
                 }
                 $r[] = r(\strtr($v, [
                     "\n" => "\n  "
-                ])) . ($short < 6 ? "" : "\n");
+                ]));
             }
             // Prefer flow style value?
             if ($short < 6) {
-                return '[ ' . \strtr(\substr(\implode("\0", $r), 0, -1), ["\n\0" => ', ']) . " ]\n";
+                return '[ ' . \substr(\strtr(\implode("\0", $r), ["\n\0" => ', ']), 0, -1) . " ]\n";
             }
-            return '- ' . \substr(\implode('- ', $r), 0, -1);
+            return '- ' . \substr(\implode('- ', $r), 0, -1) . "\n";
         }
         if (\is_object($value)) {
             if ($value instanceof \stdClass && [] === (array) $value) {

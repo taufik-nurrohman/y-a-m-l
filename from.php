@@ -283,34 +283,34 @@ namespace x\y_a_m_l\from {
         if (false === ($n = \strpos(\rtrim($v), "\n"))) {
             return null; // Broken :(
         }
-        $k = \trim(c(\substr($v, 0, $n)));
-        $q = $k[0];
+        $h = \trim(c(\substr($v, 0, $n)));
+        $q = $h[0];
         $v = \substr($v, $n + 1);
-        if ("" === ($k = \substr($k, 1))) {
+        if ("" === ($h = \substr($h, 1))) {
             $d = $e = "";
-        } else if (\strspn($k, '+-', 0, 1)) {
-            $d = \substr($k, 1, \strspn($k, '0123456789', 1));
-            $e = $k[0];
+        } else if (\strspn($h, '+-', 0, 1)) {
+            $d = \substr($h, 1, \strspn($h, '0123456789', 1));
+            $e = $h[0];
         } else {
-            $d = \substr($k, 0, $n = \strspn($k, '0123456789'));
-            $e = \substr($k, $n);
+            $d = \substr($h, 0, $n = \strspn($h, '0123456789'));
+            $e = \substr($h, $n);
         }
         $d = (int) ($d ?: 0);
-        $max = null;
+        $tab = null;
         $v = \explode("\n", $v);
         foreach ($v as $vv) {
             if ("" === \trim($vv)) {
                 continue;
             }
             $w = \strspn($vv, ' ');
-            // First non-blank line sets the dent, even if it is `0`
-            $max ??= $d > 0 ? $d : $w;
-            if ($w < $max) {
+            // First non-blank line sets the tab, even if it is `0`
+            $tab ??= $d > 0 ? $d : $w;
+            if ($tab > $w) {
                 return null; // Broken :(
             }
         }
         if (0 === $d) {
-            $d = (int) $max;
+            $d = (int) $tab;
         }
         $n = $w = 0;
         $r = "";
