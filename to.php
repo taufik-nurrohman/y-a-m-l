@@ -26,17 +26,18 @@ namespace x\y_a_m_l {
         if ($batch) {
             $t = '!"&*>[{|' . "'";
             if (!\is_array($value) || !to\l($value)) {
-                $value = to\v($value, $tab);
+                $value = \substr(to\v($value, $tab), 0, -1);
                 return '---' . ("" !== $value && \strspn($value, $t, 0, 1) ? ' ' : "\n") . $value;
             }
             $r = "";
             foreach ($value as $v) {
-                $v = to\v($v, $tab);
+                $v = \substr(to\v($v, $tab), 0, -1);
                 $r .= "\n---" . ("" !== $v && \strspn($v, $t, 0, 1) ? ' ' : "\n") . $v;
             }
             $r = [\substr($r, 1), $state, \count($value)];
         } else {
-            $r = [to\v($value, $tab), $state, null];
+            $v = to\v($value, $tab);
+            $r = [$v && '>' !== $v[0] ? \substr($v, 0, -1) : $v, $state, null];
         }
         if ($with) foreach ($with as $w) {
             if (\is_array($w) && \is_callable($w[1] ?? 0)) {
@@ -45,7 +46,7 @@ namespace x\y_a_m_l {
                 $r[0] = $w(...$r);
             }
         }
-        return $r[0];
+        return "" !== $r[0] ? $r[0] : null;
     }
 }
 
@@ -106,38 +107,38 @@ namespace x\y_a_m_l\to {
     }
     function v($value, string $tab, int $deep = 0) {
         if (false === $value) {
-            return 'false';
+            return "false\n";
         }
         if (null === $value) {
-            return '~';
+            return "~\n";
         }
         if (true === $value) {
-            return 'true';
+            return "true\n";
         }
         if (\is_float($value)) {
             if (\is_infinite($value)) {
-                return '.INF';
+                return ".INF\n";
             }
             if (\is_nan($value)) {
-                return '.NAN';
+                return ".NAN\n";
             }
             $value = (string) $value;
-            return false === \strpos($value, '.') ? $value . '.0' : $value;
+            return (false === \strpos($value, '.') ? $value . '.0' : $value) . "\n";
         }
         if (\is_int($value)) {
-            return (string) $value;
+            return $value . "\n";
         }
         if ($value instanceof \DateTimeInterface) {
-            return $value->format('c');
+            return $value->format('c') . "\n";
         }
         if (\is_string($raw = $value)) {
             $max = \max(60, 120 - (\strlen($tab) * ($deep + 1)));
             if ("" !== $value && false !== \strpos($value, "\0")) {
                 $value = \base64_encode($value);
                 if (\strlen($value) <= $max) {
-                    return '!!binary ' . $value;
+                    return '!!binary ' . $value . "\n";
                 }
-                return "!!binary |\n" . $tab . \rtrim(\chunk_split($value, $max, "\n" . $tab));
+                return "!!binary |\n" . $tab . \rtrim(\chunk_split($value, $max, "\n" . $tab)) . "\n";
             }
             $d = 0;
             $flow = false;
@@ -161,27 +162,27 @@ namespace x\y_a_m_l\to {
             }
             if ('>' === $style && \strlen($value) > $max) {
                 $flow = true;
-                $value = \wordwrap($value, $max, "\n");
+                $value = \wordwrap($value, $max, "\n") . "\n";
             }
             $v = "" !== $d ? \str_repeat(' ', (int) $d) : "";
             $value = $v . r(\strtr($value, [
                 "\n" => "\n" . $tab . $v
             ]));
             if ($value && "\n" === $value[-1]) {
-                $s = $deep > 0 ? \substr($value, 0, -1) : $value;
-                if (\strspn($value, " \n\t", -2, 1)) {
-                    return $style . '+' . $d . "\n" . $tab . $s;
+                $value = \substr($value, 0, -1);
+                if (\strspn($value, " \n\t", -2, 2) > 1) {
+                    return $style . '+' . $d . "\n" . $tab . $value;
                 }
-                return $style . $d . "\n" . $tab . $s;
+                return $style . $d . "\n" . $tab . $value;
             }
             if ($flow || '|' === $style) {
-                return $style . '-' . $d . "\n" . $tab . $value;
+                return $style . '-' . $d . "\n" . $tab . $value . "\n";
             }
-            return q($raw);
+            return q($raw) . "\n";
         }
         if (\is_array($value) && l($value)) {
             if ([] === $value) {
-                return '[]';
+                return "[]\n";
             }
             $r = [];
             $short = 0;
@@ -199,29 +200,29 @@ namespace x\y_a_m_l\to {
                 }
                 $r[] = r(\strtr($v, [
                     "\n" => "\n  "
-                ]));
+                ])) . ($short < 6 ? "" : "\n");
             }
             // Prefer flow style value?
             if ($short < 6) {
-                return '[ ' . \implode(', ', $r) . ' ]';
+                return '[ ' . \strtr(\substr(\implode("\0", $r), 0, -1), ["\n\0" => ', ']) . " ]\n";
             }
-            return '- ' . \implode("\n- ", $r);
+            return '- ' . \substr(\implode('- ', $r), 0, -1);
         }
         if (\is_object($value)) {
             if ($value instanceof \stdClass && [] === (array) $value) {
-                return '{}';
+                return "{}\n";
             }
             if (\method_exists($value, '__toString')) {
                 return "|-\n" . $tab . r(\trim(\strtr($value->__toString(), [
                     "\n" => "\n" . $tab
-                ]), "\n"));
+                ]), "\n")) . "\n";
             }
         }
         if (\is_iterable($value) || $value instanceof \stdClass) {
             $r = [];
             $short = 0;
             foreach ($value as $k => $v) {
-                $k = "\0" === $k ? "? ~\n" : (\is_string($k) && false !== \strpos($k, "\n") ? '? ' . v($k, '  ', $deep) . "\n" : q((string) $k));
+                $k = "\0" === $k ? "? ~\n" : (\is_string($k) && false !== \strpos($k, "\n") ? '? ' . v($k, '  ', $deep) : q((string) $k));
                 if (\is_string($v) && ("" === $v || (\strlen($v) < 41 && false === \strpos($v, "\n")))) {
                     $short += 1;
                 } else if (\is_float($v) || \is_int($v) || \in_array($v, [-\INF, -\NAN, \INF, \NAN, false, null, true], true)) {
@@ -241,31 +242,22 @@ namespace x\y_a_m_l\to {
                     $r[] = $k . ':' . $v;
                     continue;
                 }
-                if ('~' === ($v = v($v, $tab, $deep)) && '?' === ($k[0] ?? 0)) {
-                    $r[] = \substr($k, 0, -1);
+                if ("~\n" === ($v = v($v, $tab, $deep)) && '?' === ($k[0] ?? 0)) {
+                    $r[] = \substr($k, 0, -1) . "\n";
                     continue;
                 }
                 $r[] = $k . ': ' . $v;
             }
             // Prefer flow style value?
             if ($short < 4 && '?' !== ($k[0] ?? 0)) {
-                return '{ ' . \implode(', ', $r) . ' }';
+                return '{ ' . \strtr(\substr(\implode("\0", $r), 0, -1), ["\n\0" => ', ']) . " }\n";
             }
-            if (0 === $deep) {
-                $last = \array_key_last($r);
-                foreach ($r as $k => &$v){
-                    if ($k !== $last && $v && "\n" === $v[-1]) {
-                        $v = \substr($v, 0, -1);
-                    }
-                    unset($v);
-                }
-            }
-            return "" !== ($value = \implode("\n", $r)) ? $value : null;
+            return \implode("", $r);
         }
         try {
-            return q((string) $value);
+            return q((string) $value) . "\n";
         } catch (\Throwable $e) {
-            return "~\n" . r((string) $e, '#! ');
+            return "~\n" . r((string) $e, '#! ') . "\n";
         }
     }
 }
